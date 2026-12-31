@@ -1,8 +1,8 @@
-# Duo Ledger – Smart Personal Finance Management
+# Duo – Smart Personal Finance Management
 
-Duo Ledger is a web-based personal finance management application designed to help users track expenses, manage income, monitor transactions, and understand their financial activities through a simple and user-friendly dashboard.
+Duo is a web-based personal finance management application designed to help users track expenses, manage income, monitor transactions, and understand their financial activities through a simple and user-friendly dashboard.
 
-Built as a software project for the SOSC Challenge, Duo Ledger focuses on simplifying everyday financial management with persistent database storage and a responsive interface.
+Built as a software project for the SOSC Challenge, Duo focuses on simplifying everyday financial management with persistent database storage and a responsive interface.
 
 ## Features
 
@@ -16,8 +16,6 @@ Built as a software project for the SOSC Challenge, Duo Ledger focuses on simpli
 
 ## Demo Account
 
-Judges and reviewers can use the following credentials to access the hosted application.
-
 | Field    | Credentials |
 | -------- | ----------- |
 | Username | `SOSC`      |
@@ -27,12 +25,11 @@ Judges and reviewers can use the following credentials to access the hosted appl
 
 ## Technology Stack
 
-- **Frontend:** HTML, CSS, JavaScript
-- **Backend:** Node.js
-- **Server:** Express.js (if configured in the project)
-- **Database:** PostgreSQL
-- **Deployment:** Render
-- **Version Control:** Git and GitHub
+- Frontend: HTML, CSS, JavaScript
+- Backend: Node.js
+- Database: PostgreSQL
+- Deployment: Render
+- Version Control: Git and GitHub
 
 ## Project Structure
 
@@ -55,7 +52,8 @@ Duo/
 ### 1. Clone the repository
 
 ```bash
-https://github.com/Dhanya2310/SOSC-Duo
+git clone https://github.com/Dhanya2310/SOSC-Duo.git
+cd SOSC-Duo
 ```
 
 ### 2. Install dependencies
@@ -66,12 +64,22 @@ npm install
 
 ### 3. Configure environment variables
 
-Create a `.env` file in the project root.
-
-Configure the required variables according to your application:
+Create a `.env` file:
 
 ```env
-DATABASE_URL=your_postgresql_connection_url
+
+# Local development. Do not commit this file.
+ 
+# Replace YOUR_DB_PASSWORD with the password of your Postgres user
+DATABASE_URL=postgresql://duoledger:YOUR_DB_PASSWORD@localhost:5432/duoledger
+ 
+SESSION_SECRET=your code
+
+# Type these in the app to sign up / reset a forgotten password
+SIGNUP_CODE=set 
+RESET_CODE=reset
+ 
+APP_TIMEZONE=Asia/Kolkata
 PORT=3000
 ```
 
@@ -83,19 +91,15 @@ Add any other environment variables required by the application.
 npm run dev
 ```
 
-Open the local URL displayed in your terminal.
-
 ## Database
 
-Duo Ledger uses PostgreSQL for persistent data storage.
+Duo uses PostgreSQL for persistent data storage.
 
 The production database is hosted separately from the application server. Database credentials are configured through environment variables.
 
 User accounts and application records should remain available across server restarts and redeployments.
 
-## Deployment
-
-The application is designed for deployment using Render.
+## Deployment on Render
 
 1. Push the source code to GitHub.
 2. Create a PostgreSQL database on Render.
@@ -115,7 +119,7 @@ The application is designed for deployment using Render.
 
 ## Purpose
 
-The purpose of Duo Ledger is to provide a simple and accessible platform for managing personal finances digitally. It demonstrates the integration of frontend development, backend programming, database management, authentication, and cloud deployment.
+Duo aims to make personal financial management simpler and more accessible through a digital platform. It demonstrates frontend development, backend programming, database management, authentication, and cloud deployment.
 
 ## Developer
 
@@ -124,4 +128,3 @@ The purpose of Duo Ledger is to provide a simple and accessible platform for man
 **GitHub:** [https://github.com/Dhanya2310](https://github.com/Dhanya2310)
 
 **Project:** Duo
-
