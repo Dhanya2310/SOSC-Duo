@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0B0B0B">
+  <title>Duo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;family=Source+Serif+4:wght@600;700&amp;display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip" class="tip" role="tooltip"></div>
+
+<!-- loading skeleton, shown until we know whether you are logged in -->
+<div id="boot" class="boot" aria-hidden="true">
+  <div class="boot-side"><span class="sk" style="width:130px;height:28px"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div>
+  <div class="boot-main"><span class="sk" style="width:260px;height:34px"></span>
+    <div class="boot-row"><span class="sk tall"></span><span class="sk tall"></span><span class="sk tall"></span></div>
+    <div class="boot-row"><span class="sk huge"></span><span class="sk huge"></span></div></div>
+</div>
+
+<main id="auth" class="auth" hidden>
+  <div class="auth-box">
+    <div class="logo-row"><span class="logo-mark" id="authMark"></span><h1 class="brand">Duo</h1></div>
+    <p class="muted">A shared expense tracker for two. Track, split and grow together.</p>
+
+    <form id="loginForm" class="card">
+      <h2>Log in</h2>
+      <label>Username<input name="username" autocomplete="username" required maxlength="30"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="72"></label>
+      <button class="btn primary block" type="submit">Log in</button>
+      <p class="muted small" id="toSignupWrap">No account yet? <button type="button" class="link" data-action="show-signup">Create one</button></p>
+      <p class="muted small" id="toResetWrap" hidden><button type="button" class="link" data-action="show-reset">Forgot password?</button></p>
+    </form>
+
+    <form id="signupForm" class="card" hidden>
+      <h2>Create account</h2>
+      <label>Sign-up code<input name="code" required maxlength="100" autocomplete="off"></label>
+      <label>Username<input name="username" autocomplete="username" required minlength="3" maxlength="30"></label>
+      <label>Display name<input name="displayName" required maxlength="40"></label>
+      <label>Password (8+ characters)<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+      <button class="btn primary block" type="submit">Create account</button>
+      <p class="muted small">Already have one? <button type="button" class="link" data-action="show-login">Log in</button></p>
+    </form>
+
+    <form id="resetForm" class="card" hidden>
+      <h2>Reset password</h2>
+      <p class="muted small">Ask the person who runs the app for the reset code.</p>
+      <label>Reset code<input name="resetCode" required maxlength="100" autocomplete="off"></label>
+      <label>Username<input name="username" autocomplete="username" required maxlength="30"></label>
+      <label>New password (8+ characters)<input name="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+      <button class="btn primary block" type="submit">Set new password</button>
+      <p class="muted small"><button type="button" class="link" data-action="show-login">Back to log in</button></p>
+    </form>
+  </div>
+</main>
+
+<div id="main" class="app" hidden>
+  <aside id="side" class="side" aria-label="Main navigation">
+    <div class="logo-row"><span class="logo-mark" id="sideMark"></span><span class="brand">Duo</span>
+      <button class="icon-btn only-mobile" data-action="nav-close" aria-label="Close menu" data-ic="x"></button></div>
+    <nav class="nav" aria-label="Sections">
+      <button data-tab="dashboard" class="active" data-ic="dashboard">Dashboard</button>
+      <button data-tab="me" data-ic="user">My Account</button>
+      <button data-tab="partner" data-ic="users">Partner's Account</button>
+      <button data-tab="compare" data-ic="compare">Compare</button>
+      <button data-tab="daily" data-ic="calendar">Daily Transactions</button>
+      <button data-tab="calendar" data-ic="calCheck">Calendar</button>
+      <button data-tab="goals" data-ic="target">Shared Goals</button>
+      <button data-tab="reports" data-ic="chart">Analytics / Reports</button>
+      <button data-tab="settings" data-ic="settings">Settings</button>
+    </nav>
+    <div class="side-foot">
+      <div id="sideDuo" class="duo-card"></div>
+      <button class="nav-btn" data-action="logout" data-ic="logout">Logout</button>
+    </div>
+  </aside>
+  <div class="scrim" data-action="nav-close"></div>
+
+  <div class="content">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" data-action="nav-open" aria-label="Open menu" id="navOpen" data-ic="menu"></button>
+
+      <div class="gsearch" id="gsWrap">
+        <span class="gs-ic" id="gsIc"></span>
+        <input id="gSearch" type="search" placeholder="Search transactions…" aria-label="Search transactions" autocomplete="off" maxlength="60">
+        <div class="menu gs-menu" id="gsMenu"></div>
+      </div>
+
+      <div class="top-actions">
+        <div id="monthBar" class="monthbar" aria-label="Month">
+          <button class="icon-btn" data-action="m-prev" aria-label="Previous month" data-ic="chevLeft"></button>
+          <strong id="monthLabel"></strong>
+          <button class="icon-btn" data-action="m-next" aria-label="Next month" data-ic="chevRight"></button>
+          <button class="chip-btn" data-action="m-now" id="monthNow">This month</button>
+        </div>
+        <button class="icon-btn" data-action="theme" aria-label="Switch light or dark mode" id="themeBtn"></button>
+        <div class="pop" id="notifWrap">
+          <button class="icon-btn" data-action="menu" data-id="notif" aria-label="Notifications" aria-haspopup="true" id="notifBtn"><span class="dot-badge" id="notifDot" hidden></span></button>
+          <div class="menu" id="notifMenu"></div>
+        </div>
+        <div class="pop" id="profWrap">
+          <button class="avatar-btn" data-action="menu" data-id="prof" aria-label="Profile menu" aria-haspopup="true" id="avatarBtn"></button>
+          <div class="menu menu-sm" id="profMenu">
+            <div class="menu-head"><strong id="pmName"></strong><span class="muted small" id="pmUser"></span></div>
+            <button class="menu-item" data-tab="settings" data-ic="settings">Settings</button>
+            <button class="menu-item" data-action="logout" data-ic="logout">Log out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page">
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard"><div id="dashBody"></div></section>
+
+      <!-- MY ACCOUNT -->
+      <section id="tab-me" hidden>
+        <div class="page-head"><h1>My Account</h1><p class="muted">Your income, spending and balance.</p></div>
+        <div id="meSummary"></div>
+        <div id="meShared"></div>
+
+        <form id="txForm" class="card">
+          <h2>Add entry</h2>
+          <div class="grid2">
+            <label>Type
+              <select name="type"><option value="expense">Expense</option><option value="income">Income</option></select>
+            </label>
+            <label>Amount (₹)<input name="amount" inputmode="decimal" required placeholder="0.00" maxlength="14" autocomplete="off"></label>
+            <label>Category<select name="category"></select></label>
+            <label>Date<input name="date" type="date" required></label>
+          </div>
+          <label>Description<input name="description" maxlength="120" placeholder="Optional"></label>
+          <label class="check splitwrap"><input type="checkbox" name="split"> Split 50/50 with partner</label>
+          <button class="btn primary" type="submit">Add entry</button>
+        </form>
+
+        <div class="card">
+          <h2>Entries</h2>
+          <div class="filters">
+            <input type="search" data-search="me" placeholder="Search description or category" aria-label="Search entries">
+            <select data-catfilter="me" aria-label="Filter by category"></select>
+          </div>
+          <div id="meList"></div>
+        </div>
+
+        <form id="recForm" class="card">
+          <h2>Repeating entries</h2>
+          <div class="grid2">
+            <label>Type
+              <select name="type"><option value="expense">Expense</option><option value="income">Income</option></select>
+            </label>
+            <label>Amount (₹)<input name="amount" inputmode="decimal" required placeholder="0.00" maxlength="14" autocomplete="off"></label>
+            <label>Category<select name="category"></select></label>
+            <label>Day of month (1-31)<input name="day" type="number" min="1" max="31" value="1" required></label>
+            <label>Start month<input name="startMonth" type="month" required></label>
+            <label>Description<input name="description" maxlength="120" placeholder="Optional"></label>
+          </div>
+          <label class="check splitwrap"><input type="checkbox" name="split"> Split 50/50 with partner</label>
+          <button class="btn primary" type="submit">Add repeating entry</button>
+          <div id="recListMe"></div>
+        </form>
+      </section>
+
+      <!-- PARTNER -->
+      <section id="tab-partner" hidden>
+        <div class="page-head"><h1>Partner's Account</h1><p class="muted">Your partner's summary, entries and repeating items.</p></div>
+        <div id="partnerSummary"></div>
+        <div class="card">
+          <h2>Entries</h2>
+          <div class="filters">
+            <input type="search" data-search="partner" placeholder="Search description or category" aria-label="Search entries">
+            <select data-catfilter="partner" aria-label="Filter by category"></select>
+          </div>
+          <div id="partnerList"></div>
+        </div>
+        <div class="card"><h2>Repeating entries</h2><div id="recListPartner"></div></div>
+      </section>
+
+      <!-- COMPARE -->
+      <section id="tab-compare" hidden>
+        <div class="page-head"><h1>Compare</h1><p class="muted">Side by side, for the selected month.</p></div>
+        <div id="compareBody"></div>
+      </section>
+
+      <!-- DAILY -->
+      <section id="tab-daily" hidden>
+        <div class="page-head"><h1>Daily Transactions</h1><p class="muted">What happened on a single day: money and your daily checklist.</p></div>
+        <div class="daybar">
+          <button class="icon-btn" data-action="d-prev" aria-label="Previous day" data-ic="chevLeft"></button>
+          <strong id="dailyDate"></strong>
+          <button class="icon-btn" data-action="d-next" aria-label="Next day" data-ic="chevRight"></button>
+          <input type="date" id="dailyPick" aria-label="Pick a date">
+          <button class="chip-btn" data-action="d-today">Today</button>
+        </div>
+        <div id="dailySummary"></div>
+        <div class="card">
+          <div class="between"><h2>Timeline</h2>
+            <select id="dCatFilter" class="slim" aria-label="Filter by category"></select></div>
+          <div id="dailyTx"></div>
+        </div>
+        <form id="dailyForm" class="card">
+          <h2>Add to my day</h2>
+          <label>What did you do?<input name="text" id="dText" maxlength="200" required placeholder="e.g. Finished lab record"></label>
+          <div class="grid2">
+            <label>Tag<select name="tag" id="dTag"></select></label>
+            <label id="dLinkWrap" hidden>Link a money entry (optional)<select name="txId" id="dLink"></select></label>
+          </div>
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+        <div class="cols">
+          <div id="dailyMe"></div>
+          <div id="dailyPartner"></div>
+        </div>
+        <div class="cols">
+          <form id="routineForm" class="card">
+            <h2>My recurring checklist</h2>
+            <p class="muted small">Items are added to your Daily list automatically, starting today. Repeat them on chosen weekdays or on a date every month.</p>
+            <label>Item<input name="text" maxlength="200" required placeholder="e.g. Gym, Pay hostel fee"></label>
+            <div class="grid2">
+              <label>Tag<select name="tag" id="rTag"></select></label>
+              <label>Repeats
+                <select name="kind" id="rKind">
+                  <option value="weekly">Weekly (pick days)</option>
+                  <option value="monthly">Monthly (pick date)</option>
+                </select>
+              </label>
+            </div>
+            <div class="row" id="rWeekly">
+              <label class="check"><input type="checkbox" name="day" value="1" checked> Mon</label>
+              <label class="check"><input type="checkbox" name="day" value="2" checked> Tue</label>
+              <label class="check"><input type="checkbox" name="day" value="3" checked> Wed</label>
+              <label class="check"><input type="checkbox" name="day" value="4" checked> Thu</label>
+              <label class="check"><input type="checkbox" name="day" value="5" checked> Fri</label>
+              <label class="check"><input type="checkbox" name="day" value="6" checked> Sat</label>
+              <label class="check"><input type="checkbox" name="day" value="0" checked> Sun</label>
+            </div>
+            <label id="rMonthly" hidden>Day of month (1-31)<input name="monthDay" type="number" min="1" max="31" value="1"></label>
+            <button class="btn primary" type="submit">Add to checklist</button>
+            <div id="routineMine"></div>
+          </form>
+          <div class="card"><h2>Partner's checklist</h2><div id="routinePartner"></div></div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section id="tab-calendar" hidden>
+        <div class="page-head"><h1>Calendar</h1><p class="muted">Holidays, exams, to-dos, birthdays and the days that matter to the two of you. Both of you can add and edit everything here.</p></div>
+        <div class="cal-layout">
+          <div id="calMain"></div>
+          <div class="cal-side">
+            <div id="calDay"></div>
+            <form id="calForm" class="card">
+              <h2 id="calFormTitle">Add to calendar</h2>
+              <label>Type
+                <select name="kind" id="calKind">
+                  <optgroup label="Plans">
+                    <option value="event">Event</option>
+                    <option value="exam">Exam</option>
+                    <option value="test">Test</option>
+                    <option value="todo">To-do</option>
+                  </optgroup>
+                  <optgroup label="Our days">
+                    <option value="birthday">Birthday</option>
+                    <option value="met">We met (a day we met)</option>
+                    <option value="committed">Committed day</option>
+                  </optgroup>
+                  <optgroup label="Other">
+                    <option value="milestone">Completed (course, goal…)</option>
+                    <option value="holiday">Holiday</option>
+                  </optgroup>
+                </select>
+              </label>
+              <label id="calWhoWrap" hidden>Whose birthday?<select name="forUser" id="calWho"></select></label>
+              <label id="calTitleWrap">Title<input name="title" id="calTitle" maxlength="80" autocomplete="off" required></label>
+              <div class="grid2">
+                <label>Date<input type="date" name="date" id="calDate" required></label>
+                <label id="calTimeWrap">Time (optional)<input type="time" name="time" id="calTime"></label>
+              </div>
+              <label id="calEndWrap">Ends on (optional, for several days)<input type="date" name="endDate" id="calEnd"></label>
+              <label>Note (optional)<input name="note" id="calNote" maxlength="200" autocomplete="off"></label>
+              <p class="muted small" id="calHint"></p>
+              <div class="row">
+                <button class="btn primary" type="submit" id="calSubmit">Add</button>
+                <button class="btn" type="button" data-action="cal-cancel" id="calCancel" hidden>Cancel</button>
+              </div>
+            </form>
+            <div id="calOur"></div>
+          </div>
+        </div>
+        <div class="cols">
+          <div id="calUpcoming"></div>
+          <div id="calTodos"></div>
+        </div>
+        <div id="calDone"></div>
+      </section>
+
+      <!-- SHARED GOALS -->
+      <section id="tab-goals" hidden>
+        <div class="page-head"><h1>Shared Goals</h1><p class="muted">Save for something together.</p></div>
+        <div id="goalsBody"></div>
+      </section>
+
+      <!-- ANALYTICS / REPORTS -->
+      <section id="tab-reports" hidden>
+        <div class="page-head"><h1>Analytics &amp; Reports</h1><p class="muted">Household spending, income and categories.</p></div>
+        <div id="reportsBody"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="tab-settings" hidden>
+        <div class="page-head"><h1>Settings</h1><p class="muted">Your profile, downloads and security.</p></div>
+        <form id="settingsForm" class="card">
+          <h2>Profile and downloads</h2>
+          <div class="grid2">
+            <label>Display name<input name="displayName" required maxlength="40"></label>
+            <label>Opening balance (₹)<input name="openingBalance" inputmode="decimal" maxlength="15" autocomplete="off"></label>
+            <label>Monthly budget (₹, optional)<input name="monthlyBudget" inputmode="decimal" maxlength="14" autocomplete="off"></label>
+          </div>
+          <button class="btn primary" type="submit">Save settings</button>
+          <p class="row">
+            <a class="btn" href="/api/export.csv" download id="dlCsv"></a>
+            <a class="btn" href="/api/backup.json" download id="dlJson"></a>
+          </p>
+        </form>
+
+        <form id="passwordForm" class="card">
+          <h2>Change password</h2>
+          <label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required maxlength="72"></label>
+          <label>New password (8+ characters)<input name="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+          <label>Repeat new password<input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+          <button class="btn primary" type="submit">Change password</button>
+        </form>
+
+        <form id="deleteForm" class="card danger-zone">
+          <h2>Delete my account</h2>
+          <p class="muted small">This permanently deletes your account and all your entries, repeating entries, daily items and routine. Your partner's data is not touched. It cannot be undone, so download a backup first.</p>
+          <label>Your password<input name="password" type="password" autocomplete="current-password" required maxlength="72"></label>
+          <label>Type DELETE to confirm<input name="confirm" required maxlength="10" autocomplete="off"></label>
+          <button class="btn danger" type="submit">Delete my account</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="/js/icons.js" defer></script>
+<script src="/js/charts.js" defer></script>
+<script src="/js/calendar.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>
