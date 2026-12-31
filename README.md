@@ -123,5 +123,5 @@ The purpose of Duo Ledger is to provide a simple and accessible platform for man
 
 **GitHub:** [https://github.com/Dhanya2310](https://github.com/Dhanya2310)
 
-**Project:** Duo Ledger
+**Project:** Duo
 
