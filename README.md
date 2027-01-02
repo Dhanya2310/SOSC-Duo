@@ -21,6 +21,8 @@ Built as a software project for the SOSC Challenge, Duo focuses on simplifying e
 | Username | `SOSC-2027`      |
 | Password | `sosc2027`      |
 
+https://sosc-duo-1t6z.onrender.com/
+
 **Note:** The demo account must be initialized in the hosted PostgreSQL database before accessing the application.
 
 ## Technology Stack
