@@ -18,8 +18,8 @@ Built as a software project for the SOSC Challenge, Duo focuses on simplifying e
 
 | Field    | Credentials |
 | -------- | ----------- |
-| Username | `SOSC`      |
-| Password | `sosc`      |
+| Username | `SOSC-2027`      |
+| Password | `sosc2027`      |
 
 **Note:** The demo account must be initialized in the hosted PostgreSQL database before accessing the application.
 
